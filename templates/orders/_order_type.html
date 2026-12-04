@@ -1,0 +1,12 @@
+{# Collection / Delivery switch. Each button saves the choice and reloads the page. #}
+<form class="segmented" method="post" action="{% url 'set_order_type' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <span class="segmented-label">Ordering for</span>
+  <span class="segmented-buttons">
+    <button type="submit" name="order_type" value="collection"
+            aria-pressed="{% if current_order_type == 'collection' %}true{% else %}false{% endif %}">Collection</button>
+    <button type="submit" name="order_type" value="delivery"
+            aria-pressed="{% if current_order_type == 'delivery' %}true{% else %}false{% endif %}">Delivery</button>
+  </span>
+</form>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | {{ shop.name }}{% endblock %}
+
+{% block content %}
+<div class="wrap checkout">
+  <div class="checkout-form">
+    <h1>Checkout</h1>
+    <p class="lead-small">
+      {% if order_type == "delivery" %}
+        We'll deliver to the address you give below.
+      {% else %}
+        You'll collect from {{ shop.address }}.
+      {% endif %}
+      <a href="{% url 'cart' %}">Change</a>
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field{% if field.errors %} has-error{% endif %}">
+          {{ field.label_tag }}
+          {{ field }}
+          {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+
+      <p class="small">You pay by card or cash when you {% if order_type == "delivery" %}receive{% else %}collect{% endif %} your food.</p>
+      <button class="btn btn-primary btn-block" type="submit">Place order for £{{ total }}</button>
+    </form>
+  </div>
+
+  <aside class="summary" aria-labelledby="summary-title">
+    <h2 id="summary-title">Order summary</h2>
+    <ul class="summary-list">
+      {% for line in lines %}
+        <li><span>{{ line.quantity }} × {{ line.item.name }}</span><span>£{{ line.total }}</span></li>
+      {% endfor %}
+    </ul>
+    {% include "orders/_totals.html" %}
+  </aside>
+</div>
+{% endblock %}

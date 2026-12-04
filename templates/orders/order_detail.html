@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.reference }} | {{ shop.name }}{% endblock %}
+
+{% block head %}
+  {# Reload every 30 seconds so the customer sees status changes made in the admin #}
+  {% if order.status != "completed" and order.status != "cancelled" %}
+    <meta http-equiv="refresh" content="30">
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="wrap narrow">
+  <p class="order-thanks">Thanks, {{ order.customer_name }}.</p>
+  <h1 class="order-code">Order {{ order.reference }}</h1>
+  <p>Keep this code to check on your order. This page updates itself every 30 seconds.</p>
+
+  {% with steps=order.progress_steps %}
+    {% if steps %}
+      <ol class="progress" aria-label="Order progress">
+        {% for step in steps %}
+          <li class="{% if step.done %}is-done{% endif %}">
+            {{ step.label }}{% if step.done %}<span class="visually-hidden"> (done)</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="notice notice-error">This order was cancelled. Call us on {{ shop.phone }} if you have a question about it.</p>
+    {% endif %}
+  {% endwith %}
+
+  <div class="order-box">
+    <h2>{{ order.get_order_type_display }}</h2>
+    {% if order.order_type == "delivery" %}
+      <p>{{ order.address }}, {{ order.postcode }}</p>
+    {% else %}
+      <p>Collect from {{ shop.address }}</p>
+    {% endif %}
+    {% if order.notes %}<p class="small">Your note: {{ order.notes }}</p>{% endif %}
+
+    <ul class="summary-list">
+      {% for line in order.items.all %}
+        <li><span>{{ line.quantity }} × {{ line.name }}</span><span>£{{ line.line_total }}</span></li>
+      {% endfor %}
+    </ul>
+    <dl class="totals">
+      <div><dt>Subtotal</dt><dd>£{{ order.subtotal }}</dd></div>
+      {% if order.order_type == "delivery" %}
+        <div><dt>Delivery</dt><dd>£{{ order.delivery_fee }}</dd></div>
+      {% endif %}
+      <div class="totals-grand"><dt>Total to pay</dt><dd>£{{ order.total }}</dd></div>
+    </dl>
+  </div>
+
+  <p class="after-actions"><a href="{% url 'menu' %}">Back to the menu</a></p>
+</div>
+{% endblock %}

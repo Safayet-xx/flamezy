@@ -1,0 +1,7 @@
+<dl class="totals">
+  <div><dt>Subtotal</dt><dd>£{{ subtotal }}</dd></div>
+  {% if order_type == "delivery" %}
+    <div><dt>Delivery</dt><dd>£{{ delivery_fee }}</dd></div>
+  {% endif %}
+  <div class="totals-grand"><dt>Total</dt><dd>£{{ total }}</dd></div>
+</dl>

@@ -1,0 +1,65 @@
+{% load static %}<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ shop.name }}{% endblock %}</title>
+  <link rel="preload" href="{% static 'fonts/barlow-condensed-latin-800-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{% url 'home' %}">{{ shop.name }}</a>
+      <nav class="nav" aria-label="Main">
+        <a href="{% url 'menu' %}">Menu</a>
+        <a href="{% url 'track_order' %}">Track order</a>
+        <a class="nav-cart" href="{% url 'cart' %}">
+          Your order <span class="cart-count" aria-label="{{ cart_count }} items">{{ cart_count }}</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+    {% for message in messages %}
+      {% if message.level_tag == "success" %}
+        <p class="toast" role="status">{{ message }}</p>
+      {% else %}
+        <div class="wrap"><p class="notice notice-{{ message.level_tag }}" role="alert">{{ message }}</p></div>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="brand">{{ shop.name }}</p>
+        <p>{{ shop.address }}</p>
+        <p><a href="tel:{{ shop.phone|cut:' ' }}">{{ shop.phone }}</a></p>
+      </div>
+      <div>
+        <h2 class="footer-heading">Opening hours</h2>
+        <dl class="hours">
+          {% for days, times in shop.hours %}
+            <div><dt>{{ days }}</dt><dd>{{ times }}</dd></div>
+          {% endfor %}
+        </dl>
+      </div>
+      <div>
+        <h2 class="footer-heading">Paying</h2>
+        <p>Pay by card or cash when you collect, or when your food arrives.</p>
+        <p class="footer-note">A Django mini project. Not a real shop.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

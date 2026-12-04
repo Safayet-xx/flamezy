@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <h1>Doner carved to order, wrapped while it's hot.</h1>
+      <p class="lead">{{ shop.tagline }}. Collect in about 15 minutes, or we'll bring it to you.</p>
+
+      <form class="hero-actions" method="post" action="{% url 'set_order_type' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'menu' %}">
+        <button class="btn btn-primary" type="submit" name="order_type" value="collection">Order for collection</button>
+        <button class="btn btn-secondary" type="submit" name="order_type" value="delivery">Order for delivery</button>
+      </form>
+    </div>
+
+    {% if featured %}
+    <div class="board" aria-labelledby="board-title">
+      <h2 class="board-title" id="board-title">On the spit today</h2>
+      <ul class="board-list">
+        {% for item in featured %}
+          <li>
+            <span class="board-num">{{ item.number }}</span>
+            <span class="board-name">{{ item.name }}</span>
+            <span class="board-price">£{{ item.price }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <a class="board-link" href="{% url 'menu' %}">See the full menu</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section about">
+  <div class="wrap about-inner">
+    <h2>Stacked by hand every morning</h2>
+    <div>
+      <p>We build the spit ourselves each morning from marinated chicken thigh and lamb shoulder, then carve it thin as you order. The bread goes on the grill, the sauces are made in the shop, and the chilli is the real thing.</p>
+      <ul class="facts">
+        <li>Halal chicken and lamb</li>
+        <li>A vegetarian choice in every section</li>
+        <li>Late opening on Friday and Saturday</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section how">
+  <div class="wrap">
+    <h2>How ordering works</h2>
+    <ol class="steps">
+      <li>
+        <h3>Pick your food</h3>
+        <p>Choose collection or delivery, then add what you want from the menu.</p>
+      </li>
+      <li>
+        <h3>Place your order</h3>
+        <p>No account needed. You pay when you collect, or when your food arrives.</p>
+      </li>
+      <li>
+        <h3>Follow it live</h3>
+        <p>Your order code shows when we start cooking and when it's ready.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+{% endblock %}

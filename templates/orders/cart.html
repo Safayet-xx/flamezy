@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Your order | {{ shop.name }}{% endblock %}
+
+{% block content %}
+<div class="wrap narrow">
+  <div class="page-head">
+    <h1>Your order</h1>
+    {% if lines %}{% include "orders/_order_type.html" %}{% endif %}
+  </div>
+
+  {% if lines %}
+    <ul class="cart-list">
+      {% for line in lines %}
+        <li class="cart-row">
+          <span class="menu-num">{{ line.item.number }}</span>
+          <span class="cart-name">{{ line.item.name }}<span class="cart-each">£{{ line.item.price }} each</span></span>
+
+          <form class="stepper" method="post" action="{% url 'update_cart' line.item.id %}">
+            {% csrf_token %}
+            <button type="submit" name="quantity" value="{{ line.quantity|add:'-1' }}"
+                    aria-label="{% if line.quantity == 1 %}Remove {{ line.item.name }}{% else %}One less {{ line.item.name }}{% endif %}">−</button>
+            <span class="stepper-value">{{ line.quantity }}</span>
+            <button type="submit" name="quantity" value="{{ line.quantity|add:'1' }}"
+                    aria-label="One more {{ line.item.name }}">+</button>
+          </form>
+
+          <span class="cart-total">£{{ line.total }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% include "orders/_totals.html" %}
+
+    {% if below_minimum %}
+      <p class="notice notice-warning">Delivery orders start at £{{ min_delivery_order }}. Add a little more, or switch to collection.</p>
+    {% else %}
+      <a class="btn btn-primary btn-block" href="{% url 'checkout' %}">Go to checkout</a>
+    {% endif %}
+    <p class="after-actions"><a href="{% url 'menu' %}">Add more from the menu</a></p>
+
+  {% else %}
+    <p>Your order is empty. Pick something from the menu to get started.</p>
+    <a class="btn btn-primary" href="{% url 'menu' %}">Browse the menu</a>
+  {% endif %}
+</div>
+{% endblock %}

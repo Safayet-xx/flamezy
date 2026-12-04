@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Track an order | {{ shop.name }}{% endblock %}
+
+{% block content %}
+<div class="wrap narrow">
+  <h1>Track an order</h1>
+  <p>Enter the six-character code you got when you placed your order.</p>
+
+  <form class="track-form" method="get">
+    <div class="field">
+      <label for="reference">Order code</label>
+      <input id="reference" name="reference" value="{{ reference }}" maxlength="6"
+             autocomplete="off" autocapitalize="characters" required>
+    </div>
+    <button class="btn btn-primary" type="submit">Find my order</button>
+  </form>
+</div>
+{% endblock %}

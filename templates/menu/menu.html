@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Menu | {{ shop.name }}{% endblock %}
+
+{% block content %}
+<div class="wrap page-head">
+  <h1>Menu</h1>
+  {% include "orders/_order_type.html" %}
+</div>
+
+<nav class="cat-nav" aria-label="Menu sections">
+  <div class="wrap">
+    {% for category in categories %}
+      <a href="#{{ category.slug }}">{{ category.name }}</a>
+    {% endfor %}
+  </div>
+</nav>
+
+<div class="wrap">
+  {% for category in categories %}
+    <section class="menu-section" id="{{ category.slug }}">
+      <h2>{{ category.name }}</h2>
+      <ul class="menu-list">
+        {% for item in category.items.all %}
+          <li class="menu-row">
+            <span class="menu-num">{{ item.number }}</span>
+
+            <div class="menu-info">
+              {% if item.image %}<img class="menu-photo" src="{{ item.image.url }}" alt="">{% endif %}
+              <h3>{{ item.name }}</h3>
+              <p>{{ item.description }}</p>
+              {% if item.is_spicy or item.is_vegetarian %}
+                <p class="tags">
+                  {% if item.is_spicy %}<span class="tag tag-spicy">Spicy</span>{% endif %}
+                  {% if item.is_vegetarian %}<span class="tag tag-veg">Vegetarian</span>{% endif %}
+                </p>
+              {% endif %}
+            </div>
+
+            <p class="menu-price">£{{ item.price }}</p>
+
+            <form class="add-form" method="post" action="{% url 'add_to_cart' item.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'menu' %}#{{ category.slug }}">
+              <label class="visually-hidden" for="qty-{{ item.id }}">How many {{ item.name }}</label>
+              <input class="qty-input" id="qty-{{ item.id }}" type="number" name="quantity" value="1" min="1" max="20">
+              <button class="btn btn-add" type="submit">Add</button>
+            </form>
+          </li>
+        {% empty %}
+          <li class="empty">Nothing from this section is available right now.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% empty %}
+    <p class="empty">The menu is empty. Run <code>python manage.py seed_menu</code> or add items in the admin.</p>
+  {% endfor %}
+</div>
+
+{% if cart_count %}
+  <a class="cart-bar" href="{% url 'cart' %}">View your order ({{ cart_count }} item{{ cart_count|pluralize }})</a>
+{% endif %}
+{% endblock %}
